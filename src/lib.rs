@@ -1,39 +1,60 @@
-//! Package Template for Laravel Rust.
+//! Opaque, rotating refresh tokens and device sessions for Laravel Rust: hashed at rest, rotated
+//! with an atomic compare-and-swap (two concurrent refreshes, one winner), and a whole session
+//! revoked when a rotated token comes back. The twin of `refresh-tokens-for-laravel`, sharing its
+//! table, digests and messages.
 //!
 //! The public API comes in three layers that run the same code:
 //!
-//! - [`package_template()`]: the facade stand-in, resolving the [`PackageTemplateApi`] contract
-//!   from the container (a test can swap in [`PackageTemplateFake`]);
-//! - [`PackageTemplateManager`]: the contract's implementation, for dependency injection;
+//! - [`refresh_tokens()`], [`issue_for`], [`sessions`] and [`session`]: the facade stand-ins,
+//!   resolving the [`RefreshTokensApi`] contract from the container (a test can swap in
+//!   [`RefreshTokensFake`]);
+//! - [`RefreshTokensManager`]: the contract's implementation, for dependency injection;
 //! - [`actions`]: the use cases themselves.
 //!
-//! Register [`PackageTemplateServiceProvider`] in your application:
+//! Owner models opt in with one line, [`HasRefreshTokens`], and are registered on the provider:
 //!
 //! ```ignore
 //! Application::configure().with_providers(|providers| {
-//!     providers.add(package_template_for_rust_laravel::PackageTemplateServiceProvider);
+//!     providers.add(RefreshTokensServiceProvider::new().owner::<User>());
 //! });
+//!
+//! impl HasRefreshTokens for User {}
+//!
+//! let issued = user.issue_refresh_token(IssueContext::new().access_reference(&jti)).await?;
+//! let rotated = refresh_tokens().await?.rotate(presented, RotationContext::new()).await?;
 //! ```
 
-use laravel::container::Inject;
-
 pub mod actions;
+mod commands;
 mod config;
 mod contract;
+pub mod data;
+mod enums;
+mod error;
+mod events;
 mod fake;
+mod handle;
 mod manager;
+mod models;
+mod owners;
 mod provider;
+mod revoker;
+mod support;
+mod traits;
 
-pub use config::PackageTemplateConfig;
-pub use contract::PackageTemplateApi;
-pub use fake::PackageTemplateFake;
-pub use manager::PackageTemplateManager;
-pub use provider::PackageTemplateServiceProvider;
-
-/// The translation namespace: `package-template::messages.greeting`.
-pub const NAMESPACE: &str = "package-template";
-
-/// The package's API, as registered in the container: the manager, or a fake in tests.
-pub async fn package_template() -> laravel::Result<Inject<dyn PackageTemplateApi>> {
-    laravel::resolve::<dyn PackageTemplateApi>().await
-}
+pub use config::{DeviceTypeCast, RefreshTokensConfig};
+pub use contract::RefreshTokensApi;
+pub use data::{
+    DeviceData, IssueContext, LocationData, NewRefreshToken, PlainTextToken, RedemptionAttempt, RedemptionResult,
+    RotationContext, RotationResult, Session,
+};
+pub use enums::{DeviceType, RedemptionFailure, RevocationReason};
+pub use error::{InvalidTokenConfiguration, InvalidTokenFamily, RefreshTokensError, Result};
+pub use events::{RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDetected, SessionRevoked};
+pub use fake::{Operation, RecordedOperation, RefreshTokensFake};
+pub use handle::{OwnerSessions, PendingIssue, SessionHandle, issue_for, refresh_tokens, session, sessions};
+pub use manager::RefreshTokensManager;
+pub use models::{AccessReference, RefreshToken, RefreshTokenFactory};
+pub use provider::RefreshTokensServiceProvider;
+pub use revoker::{AccessTokenRevoker, FakeAccessTokenRevoker, NullAccessTokenRevoker};
+pub use traits::HasRefreshTokens;
