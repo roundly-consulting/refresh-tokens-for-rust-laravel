@@ -122,7 +122,7 @@ fn create_one_hour() -> Application {
 
 #[laravel::test(app = create_one_hour)]
 async fn honours_the_configured_and_per_issue_ttl(app: Application) -> laravel::Result<()> {
-    app.freeze_time();
+    app.freeze_second(); // Rows store microseconds; Linux clocks tick in nanoseconds.
     let now = laravel::now().timestamp();
     let ada = owner(&user("Ada").await?);
     let configured = refresh_tokens().await?.issue(&ada, IssueContext::new()).await?;
@@ -396,7 +396,7 @@ async fn inherits_from_a_just_redeemed_row_whose_expiry_passed(app: Application)
 
 #[laravel::test(app = common::create)]
 async fn the_absolute_cap_clamps_and_carries(app: Application) -> laravel::Result<()> {
-    app.freeze_time();
+    app.freeze_second(); // Rows store microseconds; Linux clocks tick in nanoseconds.
     let now = laravel::now().timestamp();
     let ada = owner(&user("Ada").await?);
     let api = refresh_tokens().await?;

@@ -418,7 +418,7 @@ async fn after_the_grace_a_duplicate_is_reuse(app: Application) -> laravel::Resu
     let events = event::fake();
     let api = refresh_tokens().await?;
     let ada = user("Ada").await?;
-    app.freeze_time();
+    app.freeze_second(); // Rows store microseconds; Linux clocks tick in nanoseconds.
     let a = issue(&api, &ada, "acc-a").await?;
     rotate(&api, &a, "acc-b").await?;
 
