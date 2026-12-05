@@ -39,6 +39,41 @@ impl fmt::Debug for AccessReference {
     }
 }
 
+/// The lower-case hex digest of a refresh token's plaintext, as stored in `token_hash`. Its
+/// `Debug` output is redacted, and it never serializes with the model.
+#[derive(Clone, PartialEq, Eq, laravel::Newtype)]
+pub struct TokenHash(String);
+
+impl TokenHash {
+    /// Wraps `digest`.
+    pub fn new(digest: impl Into<String>) -> Self {
+        Self(digest.into())
+    }
+
+    /// The digest itself.
+    pub fn expose(&self) -> &str {
+        &self.0
+    }
+}
+
+impl From<String> for TokenHash {
+    fn from(digest: String) -> Self {
+        Self(digest)
+    }
+}
+
+impl From<&str> for TokenHash {
+    fn from(digest: &str) -> Self {
+        Self(digest.to_owned())
+    }
+}
+
+impl fmt::Debug for TokenHash {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("TokenHash([redacted])")
+    }
+}
+
 /// One issued refresh token (`refresh_tokens`): a row of a session's family. Only the digest of
 /// the plaintext is stored.
 ///
@@ -56,7 +91,7 @@ pub struct RefreshToken {
     pub owner_id: i64,
     /// The lower-case hex digest of the plaintext.
     #[serde(skip)]
-    pub token_hash: String,
+    pub token_hash: TokenHash,
     /// The session: every rotation of a token stays in its family.
     pub family_id: Uuid,
     /// The linked access-token reference.
@@ -188,7 +223,7 @@ impl RefreshToken {
 
     /// Whether `digest` is this row's stored digest, compared in constant time.
     pub(crate) fn digest_matches(&self, digest: &str) -> bool {
-        bool::from(self.token_hash.as_bytes().ct_eq(digest.as_bytes()))
+        bool::from(self.token_hash.expose().as_bytes().ct_eq(digest.as_bytes()))
     }
 }
 
@@ -206,7 +241,7 @@ impl RefreshTokenFactory {
         create!(RefreshToken {
             owner_type: "user",
             owner_id: fake.number(1_i64..=100_000),
-            token_hash: Digest::new(HashAlgorithm::Sha256).hex(laravel::str::random(64)),
+            token_hash: TokenHash::new(Digest::new(HashAlgorithm::Sha256).hex(laravel::str::random(64))),
             family_id: laravel::str::uuid(),
             access_reference: Some(AccessReference::new(laravel::str::random(32))),
             family_started_at: Some(now),

@@ -14,7 +14,7 @@ use laravel::time::ToSpan;
 use refresh_tokens_for_rust_laravel::{
     AccessTokenRevoker, FakeAccessTokenRevoker, IssueContext, NewRefreshToken, RedemptionAttempt, RedemptionFailure,
     RefreshToken, RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDetected, RefreshTokensApi,
-    RevocationReason, RotationContext, refresh_tokens,
+    RevocationReason, RotationContext, TokenHash, refresh_tokens,
 };
 
 use common::{Client, User, client, owner, user};
@@ -557,12 +557,12 @@ async fn a_pepper_hashes_with_hmac_and_round_trips(app: Application) -> laravel:
     let issued = issue(&api, &ada, "acc-a").await?;
     let plain_digest = crypto_for_rust_laravel::hash::Digest::new(crypto_for_rust_laravel::hash::HashAlgorithm::Sha256)
         .hex(issued.plain_text.expose());
-    assert_ne!(issued.token.token_hash, plain_digest);
+    assert_ne!(issued.token.token_hash.expose(), plain_digest);
 
     // A token minted without the pepper is unknown here.
     let mut foreign = issued.token.clone();
     update!(foreign {
-        token_hash: plain_digest
+        token_hash: TokenHash::new(plain_digest)
     })
     .await?;
     assert!(api.redeem(issued.plain_text.expose(), None).await?.is_none());
@@ -582,7 +582,7 @@ async fn a_whitespace_only_pepper_is_no_pepper(app: Application) -> laravel::Res
     let api = refresh_tokens().await?;
     let issued = issue(&api, &user("Ada").await?, "acc-a").await?;
     assert_eq!(
-        issued.token.token_hash,
+        issued.token.token_hash.expose(),
         crypto_for_rust_laravel::hash::Digest::new(crypto_for_rust_laravel::hash::HashAlgorithm::Sha256)
             .hex(issued.plain_text.expose())
     );
@@ -604,7 +604,7 @@ async fn every_algorithm_and_length_round_trips(app: Application) -> laravel::Re
     let ada = user("Ada").await?;
     let issued = issue(&api, &ada, "acc-a").await?;
     assert_eq!(issued.plain_text.expose().len(), 4096);
-    assert_eq!(issued.token.token_hash.len(), 128);
+    assert_eq!(issued.token.token_hash.expose().len(), 128);
     let b = rotate(&api, &issued, "acc-b").await?;
     assert!(api.redeem(issued.plain_text.expose(), None).await?.is_none());
     revoker.assert_revoked("acc-b");

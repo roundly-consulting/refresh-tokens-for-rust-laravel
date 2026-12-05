@@ -54,7 +54,7 @@ pub use events::{RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDete
 pub use fake::{Operation, RecordedOperation, RefreshTokensFake};
 pub use handle::{OwnerSessions, PendingIssue, SessionHandle, issue_for, refresh_tokens, session, sessions};
 pub use manager::RefreshTokensManager;
-pub use models::{AccessReference, RefreshToken, RefreshTokenFactory};
+pub use models::{AccessReference, RefreshToken, RefreshTokenFactory, TokenHash};
 pub use provider::RefreshTokensServiceProvider;
 pub use revoker::{AccessTokenRevoker, FakeAccessTokenRevoker, NullAccessTokenRevoker};
 pub use traits::HasRefreshTokens;

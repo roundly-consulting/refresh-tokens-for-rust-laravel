@@ -26,12 +26,20 @@ pub async fn refresh_tokens() -> Result<Arc<dyn RefreshTokensApi>> {
 
 /// An issue under construction for `owner` (the PHP `RefreshTokens::for($owner)`).
 ///
-/// ```ignore
-/// let issued = issue_for(&ModelRef::of(&user))
-///     .from_request(&request)
-///     .linked_to(&jti)
+/// ```no_run
+/// # use laravel::http::Request;
+/// # use package_toolkit_for_rust_laravel::reference::ModelRef;
+/// use refresh_tokens_for_rust_laravel::issue_for;
+///
+/// # async fn login(owner: &ModelRef, request: &Request, jti: &str) -> refresh_tokens_for_rust_laravel::Result<()> {
+/// let issued = issue_for(owner)
+///     .from_request(request)
+///     .linked_to(Some(jti))
 ///     .issue()
 ///     .await?;
+/// # let _ = issued;
+/// # Ok(())
+/// # }
 /// ```
 #[must_use]
 pub fn issue_for(owner: &ModelRef) -> PendingIssue {

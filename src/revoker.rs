@@ -115,10 +115,12 @@ impl AccessTokenRevoker for FakeAccessTokenRevoker {
     }
 }
 
-/// Denies `access_reference` through the bound revoker (the null one when none is bound).
+/// Denies `access_reference` through the bound revoker (the provider binds the null one). A
+/// host binding that fails to resolve is an error, as PHP's container throws: a logout must
+/// never report success while the access token stays alive.
 pub(crate) async fn revoke(access_reference: &str) -> laravel::Result<()> {
-    match laravel::resolve::<dyn AccessTokenRevoker>().await {
-        Ok(revoker) => revoker.revoke(access_reference).await,
-        Err(_) => Ok(()),
-    }
+    laravel::resolve::<dyn AccessTokenRevoker>()
+        .await?
+        .revoke(access_reference)
+        .await
 }

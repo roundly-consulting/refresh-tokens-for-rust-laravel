@@ -7,7 +7,7 @@ use crate::data::{RedemptionAttempt, RedemptionResult};
 use crate::enums::RevocationReason;
 use crate::error::Result;
 use crate::events::RefreshTokenRedeemed;
-use crate::models::RefreshToken;
+use crate::models::{RefreshToken, TokenHash};
 use crate::owners;
 use crate::support::hasher::TokenHasher;
 use crate::support::{grace, rows};
@@ -36,7 +36,7 @@ impl AttemptRedemption {
     pub async fn execute(&self, plain: &str, owner_type: Option<&str>) -> Result<RedemptionAttempt> {
         let config = RefreshTokensConfig::current();
         let digest = TokenHasher::new(&config).hash(plain)?;
-        let lookup = rows::tokens().filter(RefreshToken::token_hash.eq(&digest));
+        let lookup = rows::tokens().filter(RefreshToken::token_hash.eq(TokenHash::new(digest.as_str())));
         let lookup = match owner_type {
             Some(owner_type) => lookup.filter(RefreshToken::owner_type.eq(owner_type)),
             None => lookup,

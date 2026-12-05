@@ -55,10 +55,10 @@ async fn issues_a_token_storing_only_the_hash(app: Application) -> laravel::Resu
     assert_eq!(issued.plain_text.expose().len(), 64);
     let row = &issued.token;
     assert_eq!(
-        row.token_hash,
+        row.token_hash.expose(),
         Digest::new(HashAlgorithm::Sha256).hex(issued.plain_text.expose())
     );
-    assert_ne!(row.token_hash, issued.plain_text.expose());
+    assert_ne!(row.token_hash.expose(), issued.plain_text.expose());
     assert_eq!(row.owner_type, "user");
     assert_eq!(row.owner_id, ada.id);
     assert_eq!(

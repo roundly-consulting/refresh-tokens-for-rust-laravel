@@ -7,7 +7,7 @@ use laravel::model::update;
 use laravel::testing::prelude::*;
 use refresh_tokens_for_rust_laravel::{
     DeviceType, InvalidTokenConfiguration, InvalidTokenFamily, IssueContext, RedemptionFailure, RefreshToken,
-    RefreshTokensConfig, RefreshTokensError, RevocationReason, refresh_tokens,
+    RefreshTokensConfig, RefreshTokensError, RevocationReason, TokenHash, refresh_tokens,
 };
 use serde_json::{Value, json};
 
@@ -49,7 +49,10 @@ async fn the_php_digest_redeems(algorithm: &str, peppered: bool) -> laravel::Res
     let ada = user("Ada").await?;
     let row = RefreshToken::factory().for_owner(&owner(&ada)).create().await?;
     let mut stored = row.clone();
-    update!(stored { token_hash: digest }).await?;
+    update!(stored {
+        token_hash: TokenHash::new(digest)
+    })
+    .await?;
 
     let redeemed = refresh_tokens().await?.redeem(plaintext, None).await?;
     assert_eq!(

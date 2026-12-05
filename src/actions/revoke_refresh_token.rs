@@ -2,7 +2,7 @@ use crate::actions::{RevokeSession, RevokeTokenFamily, SealPendingRotations};
 use crate::config::RefreshTokensConfig;
 use crate::enums::RevocationReason;
 use crate::error::Result;
-use crate::models::RefreshToken;
+use crate::models::{RefreshToken, TokenHash};
 use crate::support::hasher::TokenHasher;
 use crate::support::{grace, rows};
 
@@ -33,7 +33,7 @@ impl RevokeRefreshToken {
         let config = RefreshTokensConfig::current();
         let digest = TokenHasher::new(&config).hash(plain)?;
         let Some(row) = rows::tokens()
-            .filter(RefreshToken::token_hash.eq(&digest))
+            .filter(RefreshToken::token_hash.eq(TokenHash::new(digest.as_str())))
             .first()
             .await?
             .filter(|row| row.digest_matches(&digest))

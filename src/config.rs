@@ -118,14 +118,19 @@ impl RefreshTokensConfig {
         Ok(())
     }
 
-    /// The configured pepper, when one is set: blank or whitespace-only means none.
+    /// The configured pepper, when one is set: blank or whitespace-only means none, with PHP
+    /// `trim()`'s whitespace (space, tab, LF, CR, NUL, vertical tab), so both twins agree on which
+    /// key is a pepper. A non-breaking space or a form feed is a pepper, as in PHP.
     pub(crate) fn pepper(&self) -> Option<&str> {
         self.hash_key
             .as_ref()
             .map(Secret::expose)
-            .filter(|pepper| !pepper.trim().is_empty())
+            .filter(|pepper| !pepper.trim_matches(PHP_WHITESPACE).is_empty())
     }
 }
+
+/// The characters PHP's `trim()` strips by default.
+const PHP_WHITESPACE: &[char] = &[' ', '\t', '\n', '\r', '\0', '\x0B'];
 
 fn at_least(key: &str, value: i64, minimum: i64) -> Result<(), ConfigError> {
     if value < minimum {

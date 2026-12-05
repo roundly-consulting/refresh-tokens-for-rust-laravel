@@ -2,4 +2,4 @@
 
 mod refresh_token;
 
-pub use refresh_token::{AccessReference, RefreshToken, RefreshTokenFactory};
+pub use refresh_token::{AccessReference, RefreshToken, RefreshTokenFactory, TokenHash};

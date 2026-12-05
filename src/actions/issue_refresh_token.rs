@@ -10,7 +10,7 @@ use crate::data::{IssueContext, NewRefreshToken, PlainTextToken};
 use crate::enums::RevocationReason;
 use crate::error::{InvalidTokenFamily, RefreshTokensError, Result};
 use crate::events::RefreshTokenIssued;
-use crate::models::{AccessReference, RefreshToken};
+use crate::models::{AccessReference, RefreshToken, TokenHash};
 use crate::owners;
 use crate::support::guard;
 use crate::support::hasher::TokenHasher;
@@ -87,7 +87,7 @@ impl IssueRefreshToken {
         let mut token = create!(RefreshToken {
             owner_type: owner.kind.clone(),
             owner_id: owner.id,
-            token_hash: token_hash,
+            token_hash: TokenHash::new(token_hash),
             family_id: carried
                 .map(|source| source.family_id)
                 .or(new_family)

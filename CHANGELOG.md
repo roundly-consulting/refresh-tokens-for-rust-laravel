@@ -6,6 +6,14 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 
 ## Unreleased
 
+### Fixed
+
+- The blank-pepper rule uses PHP `trim()`'s character set: an NBSP or form-feed key is a pepper, a NUL-only key
+  is none, as in PHP.
+- A host `AccessTokenRevoker` that fails to resolve fails the revoke instead of reporting success.
+- `token_hash` is a `TokenHash` with a redacted `Debug` (breaking: the field was a `String`).
+- The `issue_for` doc example compiles.
+
 ### Added
 
 - Opaque refresh tokens, digested at rest (SHA-256/384/512, optional HMAC pepper) with the PHP

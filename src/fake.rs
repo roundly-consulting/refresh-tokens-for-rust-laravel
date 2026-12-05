@@ -14,7 +14,7 @@ use crate::data::{
 use crate::enums::{RedemptionFailure, RevocationReason};
 use crate::error::RefreshTokensError;
 use crate::manager::RefreshTokensManager;
-use crate::models::RefreshToken;
+use crate::models::{RefreshToken, TokenHash};
 use crate::owners;
 use crate::support::hasher::TokenHasher;
 use crate::support::rows;
@@ -383,7 +383,7 @@ impl RefreshTokensApi for RefreshTokensFake {
     async fn revoke(&self, plain: &str, reason: RevocationReason) -> Result<bool, RefreshTokensError> {
         let digest = TokenHasher::new(&RefreshTokensConfig::current()).hash(plain)?;
         let row = rows::tokens()
-            .filter(RefreshToken::token_hash.eq(&digest))
+            .filter(RefreshToken::token_hash.eq(TokenHash::new(digest.as_str())))
             .first()
             .await?;
         let owner = existing_owner(row).await?;
