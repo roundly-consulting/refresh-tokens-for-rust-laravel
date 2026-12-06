@@ -10,7 +10,7 @@ use crate::error::InvalidTokenConfiguration;
 use crate::support::hasher::TokenHasher;
 
 /// The width of `access_reference`, in bytes.
-pub(crate) const ACCESS_REFERENCE_LENGTH: usize = 64;
+pub(crate) const ACCESS_REFERENCE_LENGTH: usize = crate::schema::ACCESS_REFERENCE_LENGTH as usize;
 
 /// Refuses what an issue would refuse without a query.
 pub(crate) fn assert_can_issue(

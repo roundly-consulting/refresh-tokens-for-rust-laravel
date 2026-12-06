@@ -9,7 +9,7 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 ### Fixed
 
 - `refresh_tokens()` and the container lookups return an error outside an application instead of
-  panicking.
+  panicking; `RefreshTokensConfig::current()` gives the defaults there.
 - An owner whose key is a canonical integer string (`"5"`) is accepted; `"05"`, `"+5"` and `" 5"`
   stay `UnsupportedOwnerKey`.
 - The blank-pepper rule uses PHP `trim()`'s character set: an NBSP-only key is a pepper, a NUL-only key is
@@ -20,7 +20,9 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 
 ### Added
 
-- `ModelRef`, `RefKey` and `async_trait` re-exported at the crate root.
+- `ModelRef`, `RefKey`, `async_trait` and the enums' `Helpers` re-exported at the crate root.
+- `schema::columns()` / `schema::add_session_columns()` (the PHP `RefreshTokenBlueprint`) for a host
+  migration that adopts an existing tokens table.
 - Opaque refresh tokens, digested at rest (SHA-256/384/512, optional HMAC pepper) with the PHP
   twin's table, token format and digests.
 - One-time rotation with reuse detection: a replayed token revokes its whole family; an optional

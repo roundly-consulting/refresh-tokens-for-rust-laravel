@@ -71,8 +71,11 @@ pub struct RefreshTokensConfig {
 }
 
 impl RefreshTokensConfig {
-    /// The settings of the running application.
+    /// The settings of the running application; the defaults outside one.
     pub fn current() -> Self {
+        if laravel::context::Context::current().is_none() {
+            return Self::from_env(&laravel::config::Env::default());
+        }
         laravel::config().section::<Self>().clone()
     }
 

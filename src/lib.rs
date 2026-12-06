@@ -39,6 +39,7 @@ mod models;
 mod owners;
 mod provider;
 mod revoker;
+pub mod schema;
 mod support;
 mod traits;
 
@@ -49,6 +50,9 @@ pub use data::{
     RotationContext, RotationResult, Session,
 };
 pub use enums::{DeviceType, RedemptionFailure, RevocationReason};
+/// The enum helpers (`label()`, `to_options()`) of [`DeviceType`], [`RedemptionFailure`] and
+/// [`RevocationReason`].
+pub use enums_for_rust_laravel::Helpers;
 pub use error::{InvalidTokenConfiguration, InvalidTokenFamily, RefreshTokensError, Result};
 pub use events::{RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDetected, SessionRevoked};
 pub use fake::{Operation, RecordedOperation, RefreshTokensFake};
