@@ -3,7 +3,7 @@
 
 use laravel::db::Builder;
 use laravel::str::Uuid;
-use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
+use package_toolkit_for_rust_laravel::reference::ModelRef;
 
 use crate::error::RefreshTokensError;
 use crate::models::RefreshToken;
@@ -38,18 +38,23 @@ pub(crate) struct Owner {
 }
 
 impl Owner {
-    /// `owner`, when its key fits the integer `owner_id` column.
+    /// `owner`, when its key fits the integer `owner_id` column: an integer, or a string that
+    /// spells one canonically (`"5"`, never `"05"`, `"+5"` or `" 5"`).
     pub(crate) fn of(owner: &ModelRef) -> Result<Self, RefreshTokensError> {
-        match owner.id {
-            RefKey::Int(id) => Ok(Self {
-                kind: owner.kind.clone(),
-                id,
-            }),
-            RefKey::String(_) => Err(RefreshTokensError::UnsupportedOwnerKey(format!(
-                "{}#{}",
-                owner.kind, owner.id
-            ))),
-        }
+        owner.int_key().map_or_else(
+            || {
+                Err(RefreshTokensError::UnsupportedOwnerKey(format!(
+                    "{}#{}",
+                    owner.kind, owner.id
+                )))
+            },
+            |id| {
+                Ok(Self {
+                    kind: owner.kind.clone(),
+                    id,
+                })
+            },
+        )
     }
 }
 

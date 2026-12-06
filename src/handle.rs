@@ -19,9 +19,12 @@ use crate::models::{AccessReference, RefreshToken};
 ///
 /// # Errors
 ///
-/// When the provider isn't registered.
+/// [`NoApplication`](package_toolkit_for_rust_laravel::app::NoApplication) outside an
+/// application, or when the provider isn't registered.
 pub async fn refresh_tokens() -> Result<Arc<dyn RefreshTokensApi>> {
-    Ok(Arc::from(laravel::resolve::<dyn RefreshTokensApi>().await?))
+    Ok(Arc::from(
+        package_toolkit_for_rust_laravel::app::resolve::<dyn RefreshTokensApi>().await?,
+    ))
 }
 
 /// An issue under construction for `owner` (the PHP `RefreshTokens::for($owner)`).

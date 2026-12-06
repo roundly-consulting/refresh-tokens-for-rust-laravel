@@ -29,8 +29,13 @@ rest. The twin of `refresh-tokens-for-laravel`, sharing its table and token form
 Requires Rust 1.99 and Laravel Rust 0.2.
 
 ```bash
-cargo add refresh-tokens-for-rust-laravel --features postgres   # or mysql, sqlite
+cargo add refresh-tokens-for-rust-laravel
 ```
+
+The crate's `sqlite`, `postgres` and `mysql` features are for its standalone builds, tests and
+docs.rs only: your app's own `laravel-rust` driver feature (`database-postgres`, `database-mysql` or
+`database-sqlite`) completes the build. `ModelRef`, `RefKey` and `async_trait` (for your own
+`AccessTokenRevoker`) are re-exported at the crate root.
 
 ## Usage
 

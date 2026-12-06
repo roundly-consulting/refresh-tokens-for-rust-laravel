@@ -58,3 +58,8 @@ pub use models::{AccessReference, RefreshToken, RefreshTokenFactory, TokenHash};
 pub use provider::RefreshTokensServiceProvider;
 pub use revoker::{AccessTokenRevoker, FakeAccessTokenRevoker, NullAccessTokenRevoker};
 pub use traits::HasRefreshTokens;
+
+/// For your own [`AccessTokenRevoker`].
+pub use package_toolkit_for_rust_laravel::async_trait;
+/// Token owners.
+pub use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};

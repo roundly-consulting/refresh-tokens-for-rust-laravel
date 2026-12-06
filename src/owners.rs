@@ -64,5 +64,7 @@ async fn exists<U: HasRefreshTokens>(id: i64) -> laravel::Result<bool> {
 
 /// The registry of the running application.
 pub(crate) async fn owners() -> Result<Arc<Owners>, RefreshTokensError> {
-    Ok(Arc::from(laravel::resolve::<Owners>().await?))
+    Ok(Arc::from(
+        package_toolkit_for_rust_laravel::app::resolve::<Owners>().await?,
+    ))
 }

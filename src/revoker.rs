@@ -119,7 +119,7 @@ impl AccessTokenRevoker for FakeAccessTokenRevoker {
 /// host binding that fails to resolve is an error, as PHP's container throws: a logout must
 /// never report success while the access token stays alive.
 pub(crate) async fn revoke(access_reference: &str) -> laravel::Result<()> {
-    laravel::resolve::<dyn AccessTokenRevoker>()
+    package_toolkit_for_rust_laravel::app::resolve::<dyn AccessTokenRevoker>()
         .await?
         .revoke(access_reference)
         .await
