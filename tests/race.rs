@@ -3,6 +3,9 @@
 //! conditional claim is the mutex: exactly one wins, and the losers' presentation is reuse (the
 //! PHP `ConcurrencyTest`).
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::foundation::ApplicationBuilder;

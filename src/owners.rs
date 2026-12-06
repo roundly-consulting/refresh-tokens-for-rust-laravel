@@ -12,10 +12,11 @@ use std::sync::Arc;
 use laravel::db::{self, col};
 
 use crate::error::RefreshTokensError;
+use crate::keys::HostKey;
 use crate::traits::HasRefreshTokens;
 
 type ExistsFuture = Pin<Box<dyn Future<Output = laravel::Result<bool>> + Send>>;
-type Exists = Arc<dyn Fn(i64) -> ExistsFuture + Send + Sync>;
+type Exists = Arc<dyn Fn(HostKey) -> ExistsFuture + Send + Sync>;
 
 /// The registered owner types, by morph name.
 #[derive(Clone, Default)]
@@ -45,7 +46,7 @@ impl Owners {
 
     /// Whether the owner `kind#id` is registered and its row still exists (and, for a model that
     /// emulates soft deletes, isn't trashed), as PHP's `morphTo` resolves it.
-    pub(crate) async fn exists(&self, kind: &str, id: i64) -> Result<bool, RefreshTokensError> {
+    pub(crate) async fn exists(&self, kind: &str, id: HostKey) -> Result<bool, RefreshTokensError> {
         match self.entries.get(kind) {
             Some(exists) => Ok(exists(id).await?),
             None => Ok(false),
@@ -53,7 +54,7 @@ impl Owners {
     }
 }
 
-async fn exists<U: HasRefreshTokens>(id: i64) -> laravel::Result<bool> {
+async fn exists<U: HasRefreshTokens>(id: HostKey) -> laravel::Result<bool> {
     let query = db::table(U::META.table).filter(col(U::META.key.name()).eq(id));
     let query = match U::DELETED_AT {
         Some(deleted_at) => query.filter(col(deleted_at).is_null()),

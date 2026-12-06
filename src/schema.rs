@@ -7,7 +7,8 @@ use laravel::db::schema::Blueprint;
 /// query, so no engine ever sees one.
 pub const ACCESS_REFERENCE_LENGTH: u32 = 64;
 
-/// Every column of the `refresh_tokens` table: the key, the `owner` morph, the rotation core, the
+/// Every column of the `refresh_tokens` table: the key, the `owner` morph (integer, UUID or ULID
+/// keys, as the build's [`HostKey`](crate::HostKey)), the rotation core, the
 /// device and location metadata, the session columns and the lifecycle columns.
 ///
 /// ```ignore
@@ -17,7 +18,13 @@ pub const ACCESS_REFERENCE_LENGTH: u32 = 64;
 /// ```
 pub fn columns(table: &mut Blueprint) {
     table.id();
+    // `REFRESH_TOKENS_KEY_TYPE`: the crate's `uuid-keys` / `ulid-keys` feature picks the columns.
+    #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
     table.morphs("owner");
+    #[cfg(feature = "uuid-keys")]
+    table.uuid_morphs("owner");
+    #[cfg(feature = "ulid-keys")]
+    table.ulid_morphs("owner");
 
     // Auth / rotation core. 128 characters fit the widest allowed digest (sha512 hex).
     table.string("token_hash").length(128).unique();

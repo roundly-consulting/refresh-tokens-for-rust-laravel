@@ -2,6 +2,9 @@
 //! row is inserted, between an issue's insert and its post-insert recheck (the PHP
 //! `ReuseRaceTest` and `LogoutRaceTest` cases that inject work around the insert).
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use std::collections::HashMap;

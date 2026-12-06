@@ -27,7 +27,10 @@ pub struct RefreshTokensConfig {
     #[env("REFRESH_TOKENS_TABLE", default = "refresh_tokens")]
     pub table: String,
 
-    /// The key type shared by every owner model (`REFRESH_TOKENS_KEY_TYPE`): only `bigint`.
+    /// The key type shared by every owner model (`REFRESH_TOKENS_KEY_TYPE`: `bigint`, `uuid` or
+    /// `ulid`, trimmed, any case; blank means `bigint`). It must be the type this build stores
+    /// ([`host_key_type`](crate::host_key_type)): `uuid` and `ulid` need the `uuid-keys` /
+    /// `ulid-keys` feature.
     #[env("REFRESH_TOKENS_KEY_TYPE", default = "bigint")]
     pub key_type: String,
 
@@ -83,7 +86,8 @@ impl RefreshTokensConfig {
     ///
     /// # Errors
     ///
-    /// The first problem: a table other than `refresh_tokens`, a key type other than `bigint`,
+    /// The first problem: a table other than `refresh_tokens`, a key type other than the one this
+    /// build stores,
     /// an out-of-range lifetime, grace or prune window, or a hash algorithm or token length the
     /// token store refuses (with the PHP twin's messages).
     pub fn validate(&self) -> Result<(), RefreshTokensError> {
@@ -99,11 +103,22 @@ impl RefreshTokensConfig {
             "" => "bigint".to_owned(),
             other => other.to_owned(),
         };
-        if key_type != "bigint" {
+        if !matches!(key_type.as_str(), "bigint" | "uuid" | "ulid") {
             return Err(ConfigError::invalid(
                 "REFRESH_TOKENS_KEY_TYPE",
                 &self.key_type,
-                "expected bigint (uuid and ulid owner keys aren't supported yet)",
+                "expected one of bigint, uuid, ulid",
+            )
+            .into());
+        }
+        if key_type != crate::keys::host_key_type() {
+            return Err(ConfigError::invalid(
+                "REFRESH_TOKENS_KEY_TYPE",
+                &self.key_type,
+                format!(
+                    "expected {}, the owner key type this build stores (enable the `uuid-keys` or `ulid-keys` feature for another)",
+                    crate::keys::host_key_type()
+                ),
             )
             .into());
         }

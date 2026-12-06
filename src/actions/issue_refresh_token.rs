@@ -10,6 +10,7 @@ use crate::data::{IssueContext, NewRefreshToken, PlainTextToken};
 use crate::enums::RevocationReason;
 use crate::error::{InvalidTokenFamily, RefreshTokensError, Result};
 use crate::events::RefreshTokenIssued;
+use crate::keys::HostKey;
 use crate::models::{AccessReference, RefreshToken, TokenHash};
 use crate::owners;
 use crate::support::guard;
@@ -253,7 +254,7 @@ async fn family_has_other_rows(token: &RefreshToken) -> Result<bool> {
         .await?)
 }
 
-async fn family_has_reuse(family_id: Uuid, owner_type: &str, owner_id: i64) -> Result<bool> {
+async fn family_has_reuse(family_id: Uuid, owner_type: &str, owner_id: HostKey) -> Result<bool> {
     Ok(rows::tokens()
         .filter(RefreshToken::for_family(family_id))
         .filter(RefreshToken::owned_by(owner_type, owner_id))

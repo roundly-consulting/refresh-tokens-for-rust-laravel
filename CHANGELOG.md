@@ -17,9 +17,13 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 - A host `AccessTokenRevoker` that fails to resolve fails the revoke instead of reporting success.
 - `token_hash` is a `TokenHash` with a redacted `Debug` (breaking: the field was a `String`).
 - The `issue_for` doc example compiles.
+- `RedemptionResult::owner_model()` finds an owner keyed by a string.
 
 ### Added
 
+- UUID and ULID owner keys (`REFRESH_TOKENS_KEY_TYPE=uuid|ulid`, as in PHP) with the `uuid-keys` /
+  `ulid-keys` feature; `HostKey` and `host_key_type()` name the build's type, and a mismatched
+  `REFRESH_TOKENS_KEY_TYPE` stops the boot. CI runs the string-key builds on SQLite and PostgreSQL.
 - `ModelRef`, `RefKey`, `async_trait` and the enums' `Helpers` re-exported at the crate root.
 - `schema::columns()` / `schema::add_session_columns()` (the PHP `RefreshTokenBlueprint`) for a host
   migration that adopts an existing tokens table.

@@ -6,6 +6,7 @@ use laravel::str::Uuid;
 use package_toolkit_for_rust_laravel::reference::ModelRef;
 
 use crate::error::RefreshTokensError;
+use crate::keys::{self, HostKey};
 use crate::models::RefreshToken;
 
 /// Every live (not soft-deleted) row.
@@ -30,18 +31,18 @@ pub(crate) fn owned(owner: &Owner) -> Builder<RefreshToken> {
     tokens().filter(RefreshToken::owned_by(&owner.kind, owner.id))
 }
 
-/// An owner as the table stores it: a morph name and an integer key.
+/// An owner as the table stores it: a morph name and the build's key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Owner {
     pub(crate) kind: String,
-    pub(crate) id: i64,
+    pub(crate) id: HostKey,
 }
 
 impl Owner {
-    /// `owner`, when its key fits the integer `owner_id` column: an integer, or a string that
-    /// spells one canonically (`"5"`, never `"05"`, `"+5"` or `" 5"`).
+    /// `owner`, when its key fits the `owner_id` column in its canonical spelling: an integer or
+    /// `"5"` (never `"05"`, `"+5"` or `" 5"`), or a UUID / ULID in the string-key builds.
     pub(crate) fn of(owner: &ModelRef) -> Result<Self, RefreshTokensError> {
-        owner.int_key().map_or_else(
+        keys::parse(&owner.id).map_or_else(
             || {
                 Err(RefreshTokensError::UnsupportedOwnerKey(format!(
                     "{}#{}",

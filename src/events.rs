@@ -5,6 +5,7 @@ use laravel::event::Event;
 use laravel::str::Uuid;
 
 use crate::enums::RevocationReason;
+use crate::keys::HostKey;
 use crate::models::AccessReference;
 
 /// A token was issued into a live family (a new session, or a rotation's replacement).
@@ -17,7 +18,7 @@ pub struct RefreshTokenIssued {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key.
-    pub owner_id: i64,
+    pub owner_id: HostKey,
 }
 
 /// A token was redeemed: the one winner of its compare-and-swap claim.
@@ -30,7 +31,7 @@ pub struct RefreshTokenRedeemed {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key.
-    pub owner_id: i64,
+    pub owner_id: HostKey,
 }
 
 /// A rotated token was presented again outside the grace: a theft signal. The whole session was
@@ -42,7 +43,7 @@ pub struct RefreshTokenReuseDetected {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key.
-    pub owner_id: i64,
+    pub owner_id: HostKey,
     /// How many rows the kill revoked or sealed.
     pub revoked_count: u64,
 }
@@ -57,7 +58,7 @@ pub struct SessionRevoked {
     /// The owner's morph name.
     pub owner_type: String,
     /// The owner's key.
-    pub owner_id: i64,
+    pub owner_id: HostKey,
     /// Why.
     pub reason: RevocationReason,
     /// The access token the row was paired with (redacted in `Debug`).

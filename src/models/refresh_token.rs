@@ -5,11 +5,12 @@ use laravel::db::{Condition, Json};
 use laravel::model::{Faker, IntoCreate, create, factory, model, update};
 use laravel::str::Uuid;
 use laravel::time::{SignedDuration, Timestamp};
-use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};
+use package_toolkit_for_rust_laravel::reference::ModelRef;
 use serde_json::{Map, Value};
 use subtle::ConstantTimeEq;
 
 use crate::enums::{DeviceType, RevocationReason};
+use crate::keys::{self, HostKey};
 
 /// The access-token reference a session is linked to (such as a JWT `jti`). Its `Debug` output is
 /// redacted, and it never serializes with the model.
@@ -87,8 +88,8 @@ pub struct RefreshToken {
     pub id: i64,
     /// The owner's morph name.
     pub owner_type: String,
-    /// The owner's key.
-    pub owner_id: i64,
+    /// The owner's key: an integer, or a UUID / ULID with the `uuid-keys` / `ulid-keys` feature.
+    pub owner_id: HostKey,
     /// The lower-case hex digest of the plaintext.
     #[serde(skip)]
     pub token_hash: TokenHash,
@@ -152,7 +153,7 @@ impl RefreshToken {
     }
 
     /// Rows of exactly this owner: its morph name AND its key (ids collide across owner tables).
-    pub fn owned_by(owner_type: &str, owner_id: i64) -> Condition {
+    pub fn owned_by(owner_type: &str, owner_id: HostKey) -> Condition {
         RefreshToken::owner_type.eq(owner_type) & RefreshToken::owner_id.eq(owner_id)
     }
 
@@ -189,7 +190,7 @@ impl RefreshToken {
 
     /// The owner, by morph name and key.
     pub fn owner(&self) -> ModelRef {
-        ModelRef::new(self.owner_type.clone(), RefKey::Int(self.owner_id))
+        ModelRef::new(self.owner_type.clone(), keys::to_ref(&self.owner_id))
     }
 
     /// The device type, when it is a [`DeviceType`] value.
@@ -240,7 +241,7 @@ impl RefreshTokenFactory {
             .unwrap_or(Timestamp::MAX);
         create!(RefreshToken {
             owner_type: "user",
-            owner_id: fake.number(1_i64..=100_000),
+            owner_id: keys::fake(fake),
             token_hash: TokenHash::new(Digest::new(HashAlgorithm::Sha256).hex(laravel::str::random(64))),
             family_id: laravel::str::uuid(),
             access_reference: Some(AccessReference::new(laravel::str::random(32))),
@@ -275,11 +276,11 @@ impl RefreshTokenFactory {
         self.state(move |token, _| token.family_id(family_id))
     }
 
-    /// Owned by `owner` (an integer-keyed model reference).
+    /// Owned by `owner`.
     ///
     /// # Panics
     ///
-    /// When the reference has a non-integer key (the owner column holds integers).
+    /// When the reference's key isn't one this build stores ([`HostKey`]).
     #[must_use]
     pub fn for_owner(self, owner: &ModelRef) -> Self {
         let (kind, id) = owner_parts(owner);
@@ -289,11 +290,13 @@ impl RefreshTokenFactory {
 
 // A factory is test tooling: a string key here is a mistake in the test, not host input.
 #[allow(clippy::panic)]
-fn owner_parts(owner: &ModelRef) -> (String, i64) {
-    let Some(id) = owner.int_key() else {
+fn owner_parts(owner: &ModelRef) -> (String, HostKey) {
+    let Some(id) = keys::parse(&owner.id) else {
         panic!(
-            "the refresh_tokens.owner_id column holds integer keys; [{}] has the key [{}]",
-            owner.kind, owner.id
+            "the refresh_tokens.owner_id column holds {} keys; [{}] has the key [{}]",
+            keys::described(),
+            owner.kind,
+            owner.id
         );
     };
     (owner.kind.clone(), id)

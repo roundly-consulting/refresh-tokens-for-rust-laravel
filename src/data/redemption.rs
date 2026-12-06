@@ -29,7 +29,7 @@ impl RedemptionResult {
         if self.owner.kind != U::META.morph {
             return Ok(None);
         }
-        let package_toolkit_for_rust_laravel::reference::RefKey::Int(id) = self.owner.id else {
+        let Some(id) = crate::keys::parse(&self.owner.id) else {
             return Ok(None);
         };
         Ok(database::query::<U>()

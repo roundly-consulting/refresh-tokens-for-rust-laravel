@@ -1,6 +1,9 @@
 //! Issuing: hashing at rest, families, lifetimes, the absolute cap, metadata and the family
 //! checks (the PHP `IssueTest`, `AbsoluteTtlTest` and `FamilyValidationTest`).
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use crypto_for_rust_laravel::hash::{Digest, HashAlgorithm};

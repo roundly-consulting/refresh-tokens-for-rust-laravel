@@ -1,6 +1,9 @@
 //! The PHP twin's contract fixtures: the schema, the at-rest digests, the token shape, the stored
 //! enum values and every message, byte for byte.
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::model::update;

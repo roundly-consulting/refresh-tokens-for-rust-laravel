@@ -1,5 +1,8 @@
 //! The settings: defaults, and every unsafe value stops the boot with the PHP twin's message.
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::testing::prelude::*;
@@ -110,9 +113,16 @@ async fn a_custom_table_stops_the_boot() {
 }
 
 #[laravel::test]
-async fn a_uuid_key_type_stops_the_boot() {
-    let error = boot_error(&[("REFRESH_TOKENS_KEY_TYPE", "uuid")]).await;
-    assert!(error.contains("REFRESH_TOKENS_KEY_TYPE"), "{error}");
+async fn a_key_type_other_than_the_build_stores_stops_the_boot() {
+    // The default build stores integer owner keys: uuid and ulid need their features.
+    for key_type in ["uuid", "ULID"] {
+        let error = boot_error(&[("REFRESH_TOKENS_KEY_TYPE", key_type)]).await;
+        assert!(error.contains("REFRESH_TOKENS_KEY_TYPE"), "{error}");
+        assert!(error.contains("expected bigint"), "{error}");
+        assert!(error.contains("`uuid-keys` or `ulid-keys` feature"), "{error}");
+    }
+    let error = boot_error(&[("REFRESH_TOKENS_KEY_TYPE", "string")]).await;
+    assert!(error.contains("expected one of bigint, uuid, ulid"), "{error}");
 }
 
 #[test]

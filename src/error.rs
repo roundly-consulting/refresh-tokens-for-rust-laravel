@@ -35,8 +35,9 @@ pub enum RefreshTokensError {
     UnregisteredOwner(String),
 
     /// An owner whose key this build can't store: `owner_id` holds integers
-    /// (`REFRESH_TOKENS_KEY_TYPE=bigint`).
-    #[error("The owner [{0}] has a non-integer key; the refresh_tokens.owner_id column holds integers.")]
+    /// (`REFRESH_TOKENS_KEY_TYPE=bigint`), or UUIDs / ULIDs with the `uuid-keys` / `ulid-keys`
+    /// feature, each in its canonical spelling.
+    #[error("The owner [{owner}] has an unsupported key; the refresh_tokens.owner_id column holds {kind} keys.", owner = .0, kind = crate::keys::described())]
     #[status(500)]
     UnsupportedOwnerKey(String),
 

@@ -34,6 +34,7 @@ mod error;
 mod events;
 mod fake;
 mod handle;
+mod keys;
 mod manager;
 mod models;
 mod owners;
@@ -57,6 +58,7 @@ pub use error::{InvalidTokenConfiguration, InvalidTokenFamily, RefreshTokensErro
 pub use events::{RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDetected, SessionRevoked};
 pub use fake::{Operation, RecordedOperation, RefreshTokensFake};
 pub use handle::{OwnerSessions, PendingIssue, SessionHandle, issue_for, refresh_tokens, session, sessions};
+pub use keys::{HostKey, host_key_type};
 pub use manager::RefreshTokensManager;
 pub use models::{AccessReference, RefreshToken, RefreshTokenFactory, TokenHash};
 pub use provider::RefreshTokensServiceProvider;

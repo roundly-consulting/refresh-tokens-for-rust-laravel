@@ -1,6 +1,9 @@
 //! Pruning: the retention window, its one-day floor, and the `refresh-tokens:prune` command (the
 //! PHP `PruneTest`).
 
+// Integer-keyed owners: the `uuid-keys` / `ulid-keys` builds run tests/string_keys.rs.
+#![cfg(not(any(feature = "uuid-keys", feature = "ulid-keys")))]
+
 mod common;
 
 use laravel::testing::prelude::*;

@@ -12,11 +12,13 @@ use crate::data::{IssueContext, NewRefreshToken};
 use crate::enums::RevocationReason;
 use crate::error::Result;
 use crate::handle::{refresh_tokens, sessions};
+use crate::keys::HostKey;
 use crate::models::RefreshToken;
 use crate::support::rows;
 
-/// A model that owns refresh tokens. Its key is an integer (`owner_id`).
-pub trait HasRefreshTokens: Model<Key = i64> + Send + Sync + 'static {
+/// A model that owns refresh tokens. Its key is the build's [`HostKey`] (`owner_id`): an integer,
+/// or a UUID / ULID with the `uuid-keys` / `ulid-keys` feature.
+pub trait HasRefreshTokens: Model<Key = HostKey> + Send + Sync + 'static {
     /// The model's soft-delete column, when it emulates soft deletes: a trashed owner can't
     /// redeem, as PHP's `morphTo` doesn't resolve one.
     const DELETED_AT: Option<&'static str> = None;

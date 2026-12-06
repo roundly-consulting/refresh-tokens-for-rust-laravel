@@ -20,6 +20,10 @@ include = ["src/**", "database/**", "build.rs", "Cargo.toml", "README.md", "LICE
 sqlite = ["laravel-rust/database-sqlite", "package-toolkit-for-rust-laravel/sqlite"]
 postgres = ["laravel-rust/database-postgres", "package-toolkit-for-rust-laravel/postgres"]
 mysql = ["laravel-rust/database-mysql", "package-toolkit-for-rust-laravel/mysql"]
+## Owner models keyed by UUID (`REFRESH_TOKENS_KEY_TYPE=uuid`) instead of an integer.
+uuid-keys = []
+## Owner models keyed by ULID (`REFRESH_TOKENS_KEY_TYPE=ulid`) instead of an integer.
+ulid-keys = []
 
 [package.metadata.docs.rs]
 features = ["sqlite"]
