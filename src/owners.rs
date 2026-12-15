@@ -9,7 +9,7 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use laravel::db::{self, col};
+use laravel::db::col;
 
 use crate::error::RefreshTokensError;
 use crate::keys::HostKey;
