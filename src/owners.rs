@@ -55,7 +55,8 @@ impl Owners {
 }
 
 async fn exists<U: HasRefreshTokens>(id: HostKey) -> laravel::Result<bool> {
-    let query = db::table(U::META.table).filter(col(U::META.key.name()).eq(id));
+    // Through the model's own query, so an owner on a named connection is looked up there.
+    let query = package_toolkit_for_rust_laravel::database::query::<U>().filter(col(U::META.key.name()).eq(id));
     let query = match U::DELETED_AT {
         Some(deleted_at) => query.filter(col(deleted_at).is_null()),
         None => query,
