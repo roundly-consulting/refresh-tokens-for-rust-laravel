@@ -15,9 +15,10 @@ use laravel::model::update;
 use laravel::testing::prelude::*;
 use laravel::time::ToSpan;
 use refresh_tokens_for_rust_laravel::{
-    AccessTokenRevoker, FakeAccessTokenRevoker, IssueContext, NewRefreshToken, RedemptionAttempt, RedemptionFailure,
-    RefreshToken, RefreshTokenIssued, RefreshTokenRedeemed, RefreshTokenReuseDetected, RefreshTokensApi,
-    RevocationReason, RotationContext, TokenHash, refresh_tokens,
+    AccessTokenRevoker, FakeAccessTokenRevoker, InvalidTokenConfiguration, IssueContext, NewRefreshToken,
+    RedemptionAttempt, RedemptionFailure, RefreshToken, RefreshTokenIssued, RefreshTokenRedeemed,
+    RefreshTokenReuseDetected, RefreshTokensApi, RefreshTokensError, RevocationReason, RotationContext, TokenHash,
+    refresh_tokens,
 };
 
 use common::{Client, User, client, owner, user};
@@ -225,6 +226,26 @@ async fn refuses_bad_input_before_spending_the_token(app: Application) -> larave
         )
         .await
         .is_err()
+    );
+    // An IP wider than the 45-byte column (a raw forwarded-for chain) would fail the insert on
+    // PostgreSQL after the claim.
+    assert!(matches!(
+        api.rotate(
+            issued.plain_text.expose(),
+            RotationContext::new().ip_address("1".repeat(46))
+        )
+        .await,
+        Err(RefreshTokensError::InvalidTokenConfiguration(
+            InvalidTokenConfiguration::IpAddressTooLong {
+                length: 46,
+                maximum: 45
+            }
+        ))
+    ));
+    assert!(
+        api.issue(&common::owner(&ada), IssueContext::new().ip_address("1".repeat(46)))
+            .await
+            .is_err()
     );
     // Still usable.
     assert!(fresh(&issued.token).await?.is_usable());

@@ -34,6 +34,7 @@ impl RotateRefreshToken {
             context.ttl,
             None,
             context.access_reference.as_ref().map(AccessReference::expose),
+            context.ip_address.as_deref(),
         )?;
 
         let Some(result) = self.redeem.execute(plain, context.owner_type.as_deref()).await? else {

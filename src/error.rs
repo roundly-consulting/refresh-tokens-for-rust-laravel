@@ -99,6 +99,15 @@ pub enum InvalidTokenConfiguration {
         maximum: usize,
     },
 
+    /// An IP address wider than the `ip_address` column (a raw forwarded-for chain, say).
+    #[error("refresh-tokens ipAddress [{length} bytes] exceeds the {maximum}-byte ip_address column.")]
+    IpAddressTooLong {
+        /// Its length in bytes.
+        length: usize,
+        /// The column width.
+        maximum: usize,
+    },
+
     /// A prune window below the floor.
     #[error(
         "refresh-tokens prune window [{days}] must be at least {minimum} day(s) to preserve reuse-detection evidence."

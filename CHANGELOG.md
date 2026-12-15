@@ -8,6 +8,7 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 
 ### Fixed
 
+- `issue()` and `rotate()` refuse an `ip_address` longer than the 45-byte column (`InvalidTokenConfiguration::IpAddressTooLong`) before any query, so a rotation never spends the presented token.
 - An owner model on a named connection is looked up on that connection when a token is redeemed, so its rotations no longer come back refused.
 - `refresh_tokens()` and the container lookups return an error outside an application instead of
   panicking; `RefreshTokensConfig::current()` gives the defaults there.

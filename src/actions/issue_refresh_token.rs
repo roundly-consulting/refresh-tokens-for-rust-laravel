@@ -167,6 +167,7 @@ fn assert_context_is_valid(config: &RefreshTokensConfig, context: &IssueContext)
         context.ttl,
         context.absolute_ttl,
         context.access_reference.as_ref().map(AccessReference::expose),
+        context.ip_address.as_deref(),
     )?;
     Ok(())
 }

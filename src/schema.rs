@@ -7,6 +7,9 @@ use laravel::db::schema::Blueprint;
 /// query, so no engine ever sees one.
 pub const ACCESS_REFERENCE_LENGTH: u32 = 64;
 
+/// The width of `ip_address`: an IPv6 address in its longest text form.
+pub const IP_ADDRESS_LENGTH: u32 = 45;
+
 /// Every column of the `refresh_tokens` table: the key, the `owner` morph (integer, UUID or ULID
 /// keys, as the build's [`HostKey`](crate::HostKey)), the rotation core, the
 /// device and location metadata, the session columns and the lifecycle columns.
@@ -48,7 +51,7 @@ pub fn columns(table: &mut Blueprint) {
     table.string("country").nullable();
     table.string("city").nullable();
     table.string("country_code").nullable();
-    table.string("ip_address").length(45).nullable();
+    table.string("ip_address").length(IP_ADDRESS_LENGTH).nullable();
 
     add_session_columns(table);
 

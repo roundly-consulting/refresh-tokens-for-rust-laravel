@@ -179,6 +179,7 @@ async fn the_wire_shapes_match_the_php_twin(app: Application) -> laravel::Result
             "invalid_ttl": message(InvalidTokenConfiguration::InvalidTtl(0)),
             "invalid_absolute_ttl": message(InvalidTokenConfiguration::InvalidAbsoluteTtl(-1)),
             "access_reference_too_long": message(InvalidTokenConfiguration::AccessReferenceTooLong { length: 65, maximum: 64 }),
+            "ip_address_too_long": message(InvalidTokenConfiguration::IpAddressTooLong { length: 46, maximum: 45 }),
             "invalid_prune_window": message(InvalidTokenConfiguration::InvalidPruneWindow { days: 0, minimum: 1 }),
             // PHP-only: a config value that isn't a string can't come from an environment variable.
             "not_a_string": golden["errors"]["not_a_string"].clone(),
