@@ -11,6 +11,9 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 - Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`.
 - With `ulid-keys`, `HostKey` is the toolkit's `LowerUlid`: `owner_id` is bound and stored lower case,
   as PHP's `HasUlids` writes it, so rows the PHP twin wrote match on PostgreSQL and SQLite.
+- `HasRefreshTokens` builds on the toolkit's `SoftDeletable` (re-exported): the soft-delete column moves
+  from `HasRefreshTokens::DELETED_AT` to `impl SoftDeletable for User { const DELETED_AT … }`, and every
+  owner model adds `impl SoftDeletable for User {}` (breaking). One declaration serves every crate.
 
 ### Fixed
 

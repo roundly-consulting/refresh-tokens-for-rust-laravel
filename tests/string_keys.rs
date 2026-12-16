@@ -11,7 +11,8 @@ use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use refresh_tokens_for_rust_laravel::{
     HasRefreshTokens, HostKey, IssueContext, ModelRef, RefreshToken, RefreshTokenIssued, RefreshTokenRedeemed,
-    RefreshTokensError, RefreshTokensServiceProvider, RevocationReason, RotationContext, host_key_type, refresh_tokens,
+    RefreshTokensError, RefreshTokensServiceProvider, RevocationReason, RotationContext, SoftDeletable, host_key_type,
+    refresh_tokens,
 };
 
 laravel::db::migrations!(fn string_migrations = "tests/string_migrations");
@@ -32,7 +33,9 @@ pub struct Member {
     pub deleted_at: Option<Timestamp>,
 }
 
-impl HasRefreshTokens for Member {
+impl HasRefreshTokens for Member {}
+
+impl SoftDeletable for Member {
     const DELETED_AT: Option<&'static str> = Some("deleted_at");
 }
 

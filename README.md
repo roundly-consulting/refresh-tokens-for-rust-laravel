@@ -47,13 +47,14 @@ refresh-tokens-for-rust-laravel = { version = "0.1", features = ["uuid-keys"] } 
 Register the provider with every model that holds sessions:
 
 ```rust
-use refresh_tokens_for_rust_laravel::{HasRefreshTokens, RefreshTokensServiceProvider};
+use refresh_tokens_for_rust_laravel::{HasRefreshTokens, RefreshTokensServiceProvider, SoftDeletable};
 
 Application::configure().with_providers(|providers| {
     providers.add(RefreshTokensServiceProvider::new().owner::<User>());
 });
 
 impl HasRefreshTokens for User {}
+impl SoftDeletable for User {} // or `const DELETED_AT`: a trashed owner can't redeem
 ```
 
 At login, mint your access token, then issue a refresh token linked to it. On refresh the owner is

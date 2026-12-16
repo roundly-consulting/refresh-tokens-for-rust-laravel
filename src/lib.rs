@@ -19,6 +19,7 @@
 //! });
 //!
 //! impl HasRefreshTokens for User {}
+//! impl SoftDeletable for User {} // or `const DELETED_AT` for a soft-deleted model
 //!
 //! let issued = user.issue_refresh_token(IssueContext::new().access_reference(&jti)).await?;
 //! let rotated = refresh_tokens().await?.rotate(presented, RotationContext::new()).await?;
@@ -68,4 +69,6 @@ pub use traits::HasRefreshTokens;
 /// For your own [`AccessTokenRevoker`].
 pub use package_toolkit_for_rust_laravel::async_trait;
 /// Token owners.
+/// The host-model soft-delete hook every owner model implements (`impl SoftDeletable for User {}`).
+pub use package_toolkit_for_rust_laravel::database::SoftDeletable;
 pub use package_toolkit_for_rust_laravel::reference::{ModelRef, RefKey};

@@ -8,7 +8,7 @@ use laravel::model::{create, model};
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use package_toolkit_for_rust_laravel::reference::ModelRef;
-use refresh_tokens_for_rust_laravel::{HasRefreshTokens, RefreshTokensServiceProvider};
+use refresh_tokens_for_rust_laravel::{HasRefreshTokens, RefreshTokensServiceProvider, SoftDeletable};
 
 laravel::db::migrations!(pub fn fixture_migrations = "tests/migrations");
 
@@ -24,7 +24,9 @@ pub struct User {
     pub deleted_at: Option<Timestamp>,
 }
 
-impl HasRefreshTokens for User {
+impl HasRefreshTokens for User {}
+
+impl SoftDeletable for User {
     const DELETED_AT: Option<&'static str> = Some("deleted_at");
 }
 
@@ -38,6 +40,7 @@ pub struct Client {
 }
 
 impl HasRefreshTokens for Client {}
+impl SoftDeletable for Client {}
 
 /// A model that implements the trait but is never registered on the provider.
 #[model(table = "guests", morph = "guest")]
@@ -50,6 +53,7 @@ pub struct Guest {
 }
 
 impl HasRefreshTokens for Guest {}
+impl SoftDeletable for Guest {}
 
 /// The provider with both owner types.
 pub fn provider() -> RefreshTokensServiceProvider {

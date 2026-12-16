@@ -12,7 +12,7 @@ use laravel::db::{self, values};
 use laravel::model::model;
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
-use refresh_tokens_for_rust_laravel::{HasRefreshTokens, IssueContext, RotationContext, refresh_tokens};
+use refresh_tokens_for_rust_laravel::{HasRefreshTokens, IssueContext, RotationContext, SoftDeletable, refresh_tokens};
 
 /// A user stored on a second connection.
 #[model(table = "users", morph = "remote_user", connection = "tenant")]
@@ -25,7 +25,9 @@ pub struct RemoteUser {
     pub deleted_at: Option<Timestamp>,
 }
 
-impl HasRefreshTokens for RemoteUser {
+impl HasRefreshTokens for RemoteUser {}
+
+impl SoftDeletable for RemoteUser {
     const DELETED_AT: Option<&'static str> = Some("deleted_at");
 }
 

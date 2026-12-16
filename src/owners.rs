@@ -10,6 +10,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use laravel::db::col;
+use package_toolkit_for_rust_laravel::database::{query, without_trashed};
 
 use crate::error::RefreshTokensError;
 use crate::keys::HostKey;
@@ -55,13 +56,11 @@ impl Owners {
 }
 
 async fn exists<U: HasRefreshTokens>(id: HostKey) -> laravel::Result<bool> {
-    // Through the model's own query, so an owner on a named connection is looked up there.
-    let query = package_toolkit_for_rust_laravel::database::query::<U>().filter(col(U::META.key.name()).eq(id));
-    let query = match U::DELETED_AT {
-        Some(deleted_at) => query.filter(col(deleted_at).is_null()),
-        None => query,
-    };
-    query.exists().await
+    // Through the model's own query, so an owner on a named connection is looked up there; a
+    // trashed one (`SoftDeletable::DELETED_AT`) is no owner.
+    without_trashed(query::<U>().filter(col(U::META.key.name()).eq(id)))
+        .exists()
+        .await
 }
 
 /// The registry of the running application.

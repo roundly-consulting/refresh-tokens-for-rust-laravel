@@ -5,7 +5,7 @@
 use std::future::Future;
 
 use laravel::db::Builder;
-use laravel::model::Model;
+use package_toolkit_for_rust_laravel::database::SoftDeletable;
 use package_toolkit_for_rust_laravel::reference::ModelRef;
 
 use crate::data::{IssueContext, NewRefreshToken};
@@ -18,11 +18,12 @@ use crate::support::rows;
 
 /// A model that owns refresh tokens. Its key is the build's [`HostKey`] (`owner_id`): an integer,
 /// or a UUID / ULID with the `uuid-keys` / `ulid-keys` feature.
-pub trait HasRefreshTokens: Model<Key = HostKey> + Send + Sync + 'static {
-    /// The model's soft-delete column, when it emulates soft deletes: a trashed owner can't
-    /// redeem, as PHP's `morphTo` doesn't resolve one.
-    const DELETED_AT: Option<&'static str> = None;
-
+///
+/// It is also [`SoftDeletable`](crate::SoftDeletable) (the toolkit's host-model soft-delete hook):
+/// `impl SoftDeletable for User {}`, or with `const DELETED_AT: Option<&'static str> =
+/// Some("deleted_at");` for a soft-deleted model, whose trashed owners can't redeem, as PHP's
+/// `morphTo` doesn't resolve one.
+pub trait HasRefreshTokens: SoftDeletable<Key = HostKey> + Send + Sync + 'static {
     /// This model's reference (its morph name and key).
     fn refresh_token_owner(&self) -> ModelRef {
         ModelRef::new(Self::META.morph, *Self::META.key.get(self))
