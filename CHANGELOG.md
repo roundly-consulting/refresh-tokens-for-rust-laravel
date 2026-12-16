@@ -6,6 +6,10 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 
 ## Unreleased
 
+### Changed
+
+- Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`.
+
 ### Fixed
 
 - `issue()` and `rotate()` refuse an `ip_address` longer than the 45-byte column (`InvalidTokenConfiguration::IpAddressTooLong`) before any query, so a rotation never spends the presented token.
