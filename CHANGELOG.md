@@ -9,6 +9,8 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 ### Changed
 
 - Builds on Laravel Rust 0.3 (`laravel-rust = "0.3"`); migrations take 0.3's `Transaction`.
+- With `ulid-keys`, `HostKey` is the toolkit's `LowerUlid`: `owner_id` is bound and stored lower case,
+  as PHP's `HasUlids` writes it, so rows the PHP twin wrote match on PostgreSQL and SQLite.
 
 ### Fixed
 

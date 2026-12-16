@@ -43,7 +43,7 @@ fn new_key() -> HostKey {
     }
     #[cfg(feature = "ulid-keys")]
     {
-        laravel::str::ulid()
+        HostKey::generate()
     }
 }
 
@@ -229,4 +229,27 @@ async fn a_key_type_other_than_the_build_stores_stops_the_boot() {
         .boot()
         .await;
     assert!(upper.is_ok(), "the build's key type in any case boots");
+}
+
+/// Q28: a ULID `owner_id` is stored lower case, as PHP's `HasUlids` writes it, and a row PHP wrote
+/// (lower case) is found by the owner's sessions.
+#[cfg(feature = "ulid-keys")]
+#[laravel::test(app = keyed)]
+async fn ulid_owner_keys_are_stored_and_matched_lower_case(app: Application) -> laravel::Result<()> {
+    let _ = &app;
+    let ada = member("ada").await?;
+    ada.issue_refresh_token(IssueContext::new()).await?;
+    let stored: Vec<String> = laravel::db::table("refresh_tokens")
+        .select(["owner_id"])
+        .pluck("owner_id")
+        .await?;
+    assert_eq!(stored, vec![ada.id.to_string().to_lowercase()]);
+    let members: Vec<String> = laravel::db::table("members").select(["id"]).pluck("id").await?;
+    assert_eq!(members, vec![ada.id.to_string().to_lowercase()]);
+    assert_eq!(ada.active_sessions().get().await?.len(), 1);
+    assert_eq!(
+        refresh_tokens().await?.list_sessions(&ModelRef::of(&ada)).await?.len(),
+        1
+    );
+    Ok(())
 }

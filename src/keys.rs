@@ -13,9 +13,10 @@ compile_error!("enable one of the `ulid-keys` and `uuid-keys` features, not both
 /// An owner's key as the `owner_id` column stores it: an integer by default.
 #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
 pub type HostKey = i64;
-/// An owner's key as the `owner_id` column stores it (the `ulid-keys` feature).
+/// An owner's key as the `owner_id` column stores it (the `ulid-keys` feature), bound and stored
+/// lower case as PHP's `HasUlids` writes it.
 #[cfg(feature = "ulid-keys")]
-pub type HostKey = laravel::str::Ulid;
+pub type HostKey = package_toolkit_for_rust_laravel::ulid::LowerUlid;
 /// An owner's key as the `owner_id` column stores it (the `uuid-keys` feature).
 #[cfg(feature = "uuid-keys")]
 pub type HostKey = laravel::str::Uuid;
@@ -48,7 +49,7 @@ pub(crate) const fn described() -> &'static str {
 /// `key` as this build's owner key, only in its canonical spelling, so one owner never answers to
 /// two keys: an integer as `5` or `"5"` (never `"05"`, `"+5"` or `" 5"`); a UUID in its lowercase
 /// hyphenated form; a ULID in its 26 characters, all upper case (as `Ulid` prints it) or all lower
-/// case (as PHP's `HasUlids` stores it), never mixed.
+/// case (as PHP's `HasUlids` stores it, and as it is bound), never mixed.
 #[must_use]
 pub(crate) fn parse(key: &RefKey) -> Option<HostKey> {
     #[cfg(not(any(feature = "ulid-keys", feature = "uuid-keys")))]
@@ -98,7 +99,7 @@ pub(crate) fn fake(fake: &mut laravel::model::Faker) -> HostKey {
     #[cfg(feature = "ulid-keys")]
     {
         let _ = fake;
-        laravel::str::ulid()
+        HostKey::generate()
     }
 }
 
@@ -141,7 +142,11 @@ mod tests {
     fn ulid_keys_are_canonical() {
         let spelled = "01HZY3M5Q8V2N4K6R9T0W1X2Y3";
         let parsed = parse(&RefKey::String(spelled.into()));
-        assert_eq!(parsed.map(|id| id.to_string()).as_deref(), Some(spelled));
+        assert_eq!(
+            parsed.map(|id| id.to_string()),
+            Some(spelled.to_lowercase()),
+            "bound lower case"
+        );
         assert_eq!(
             parse(&RefKey::String(spelled.to_lowercase())),
             parsed,
@@ -155,6 +160,9 @@ mod tests {
         assert_eq!(parse(&RefKey::String(format!(" {spelled}"))), None);
         assert_eq!(parse(&RefKey::Int(5)), None);
         assert_eq!((host_key_type(), described()), ("ulid", "ULID"));
-        assert_eq!(parsed.map(|id| to_ref(&id)), Some(RefKey::String(spelled.into())));
+        assert_eq!(
+            parsed.map(|id| to_ref(&id)),
+            Some(RefKey::String(spelled.to_lowercase()))
+        );
     }
 }
