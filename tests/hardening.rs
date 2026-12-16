@@ -64,6 +64,7 @@ macro_rules! blank_like_case {
 blank_like_case!(an_nbsp_and_em_space_pepper_is_a_pepper, nbsp_pepper, 0);
 blank_like_case!(a_php_whitespace_pepper_is_none, php_whitespace_pepper, 1);
 blank_like_case!(a_nul_pepper_is_none, nul_pepper, 2);
+blank_like_case!(a_form_feed_pepper_is_a_pepper, form_feed_pepper, 3);
 
 fn broken_revoker() -> Application {
     common::configure()

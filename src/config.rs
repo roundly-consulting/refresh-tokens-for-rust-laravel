@@ -138,8 +138,8 @@ impl RefreshTokensConfig {
 
     /// The configured pepper, when one is set: blank or whitespace-only means none, with PHP
     /// `trim()`'s whitespace (space, tab, LF, CR, NUL, vertical tab), so both twins agree on which
-    /// key is a pepper. A non-breaking space is a pepper, as in PHP. (PHP 8.6's `trim()` also
-    /// strips a form feed; this follows PHP 8.4 and 8.5, so a form-feed-only key is a pepper here.)
+    /// key is a pepper. A non-breaking space and a form feed are peppers, as in PHP, which pins this
+    /// set instead of newer `trim()` defaults that also strip a form feed (owner Q8).
     pub(crate) fn pepper(&self) -> Option<&str> {
         self.hash_key
             .as_ref()
