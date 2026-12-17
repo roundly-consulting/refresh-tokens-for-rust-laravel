@@ -26,7 +26,7 @@ rest. The twin of `refresh-tokens-for-laravel`, sharing its table and token form
 
 ## Installation
 
-Requires Rust 1.99 and Laravel Rust 0.3.
+Requires Rust 1.99 and Laravel Rust 0.4.
 
 ```bash
 cargo add refresh-tokens-for-rust-laravel

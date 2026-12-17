@@ -4,6 +4,16 @@ All notable changes to `refresh-tokens-for-rust-laravel` are documented in this 
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Builds on Laravel Rust 0.4 (`laravel-rust = "0.4"`), with `package-toolkit-for-rust-laravel`,
+  `crypto-for-rust-laravel` (now on `aws-lc-rs`) and `enums-for-rust-laravel` 0.2.
+- **Breaking:** with `ulid-keys`, `HostKey` is `laravel::str::Ulid` (the toolkit's `LowerUlid` is gone).
+  Owner keys still bind, store and print lower case, as PHP's `HasUlids` writes them; a key spelled all
+  upper or all lower case names the same owner, and a mixed-case key is still `UnsupportedOwnerKey`.
+
 ## 0.1.0 - 2026-12-16
 
 ### Changed

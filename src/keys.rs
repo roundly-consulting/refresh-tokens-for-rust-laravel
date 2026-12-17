@@ -16,7 +16,7 @@ pub type HostKey = i64;
 /// An owner's key as the `owner_id` column stores it (the `ulid-keys` feature), bound and stored
 /// lower case as PHP's `HasUlids` writes it.
 #[cfg(feature = "ulid-keys")]
-pub type HostKey = package_toolkit_for_rust_laravel::ulid::LowerUlid;
+pub type HostKey = laravel::str::Ulid;
 /// An owner's key as the `owner_id` column stores it (the `uuid-keys` feature).
 #[cfg(feature = "uuid-keys")]
 pub type HostKey = laravel::str::Uuid;
@@ -68,11 +68,8 @@ pub(crate) fn parse(key: &RefKey) -> Option<HostKey> {
         let RefKey::String(text) = key else {
             return None;
         };
-        if *text != text.to_ascii_uppercase() && *text != text.to_ascii_lowercase() {
-            return None;
-        }
-        text.parse::<HostKey>()
-            .ok()
+        // `Ulid` parses mixed case since Laravel Rust 0.4: keep refusing it.
+        package_toolkit_for_rust_laravel::ulid::parse_one_case(text)
             .filter(|ulid| ulid.to_string().eq_ignore_ascii_case(text))
     }
 }
@@ -99,7 +96,7 @@ pub(crate) fn fake(fake: &mut laravel::model::Faker) -> HostKey {
     #[cfg(feature = "ulid-keys")]
     {
         let _ = fake;
-        HostKey::generate()
+        laravel::str::ulid()
     }
 }
 
