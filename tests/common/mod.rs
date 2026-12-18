@@ -92,6 +92,35 @@ pub fn create() -> Application {
     configure().create()
 }
 
+/// Whether the tests run on MySQL (`DB_CONNECTION=mysql`).
+pub fn on_mysql() -> bool {
+    std::env::var("DB_CONNECTION").is_ok_and(|connection| connection == "mysql")
+}
+
+/// The test application for a test that runs DDL. MySQL commits the test's transaction (and drops
+/// its savepoints) at the first DDL statement, so there the test runs on a database of its own
+/// (`<database>_<name>`), without the test transaction; [`fresh`] migrates it.
+pub fn create_for_ddl(provider: RefreshTokensServiceProvider, name: &str) -> Application {
+    let builder = testing_for_rust_laravel::app::configure(DIR, provider)
+        .with_envs(database_env())
+        .with_migrations(fixture_migrations());
+    if !on_mysql() {
+        return builder.refresh_database().create();
+    }
+    let url = std::env::var("DATABASE_URL").unwrap_or_default();
+    let (base, database) = url.rsplit_once('/').unwrap_or((url.as_str(), "testing"));
+    builder
+        .with_envs([("DATABASE_URL", format!("{base}/{database}_{name}"))])
+        .create()
+}
+
+/// Migrates a [`create_for_ddl`] database afresh where no test transaction resets it (MySQL).
+pub async fn fresh(app: &Application) {
+    if on_mysql() {
+        app.command("migrate:fresh --force").await.assert_successful();
+    }
+}
+
 /// A 60-second rotation grace.
 pub fn create_grace() -> Application {
     configure_with(&[("REFRESH_TOKENS_ROTATION_GRACE", "60")]).create()

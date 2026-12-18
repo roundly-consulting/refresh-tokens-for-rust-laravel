@@ -32,24 +32,23 @@ impl SoftDeletable for RemoteUser {
 }
 
 fn create() -> Application {
-    let envs = common::database_env();
-    testing_for_rust_laravel::app::configure(common::DIR, common::provider().owner::<RemoteUser>())
-        .with_envs(envs)
-        .with_migrations(common::fixture_migrations())
-        .refresh_database()
-        .create()
+    common::create_for_ddl(common::provider().owner::<RemoteUser>(), "refresh_tokens_connections")
 }
 
-/// A second database with every table: in memory on SQLite, a database of its own on PostgreSQL.
+/// A second database with every table: in memory on SQLite, a database of its own on PostgreSQL
+/// and MySQL.
 async fn tenant(app: &Application) -> laravel::Result<()> {
     let url = match std::env::var("DATABASE_URL") {
         Ok(base) if !common::on_sqlite()? => {
             // Outside the test's transaction: CREATE DATABASE can't run inside one.
             let admin = laravel::db::manager().connect(ConnectionConfig::new(base.clone()))?;
-            admin
-                .query("drop database if exists refresh_tokens_tenant with (force)")
-                .statement()
-                .await?;
+            // `with (force)` is PostgreSQL's; MySQL drops a database other sessions still use.
+            let drop = if common::on_mysql() {
+                "drop database if exists refresh_tokens_tenant"
+            } else {
+                "drop database if exists refresh_tokens_tenant with (force)"
+            };
+            admin.query(drop).statement().await?;
             admin.query("create database refresh_tokens_tenant").statement().await?;
             let (server, _) = base.rsplit_once('/').expect("a database URL");
             format!("{server}/refresh_tokens_tenant")
@@ -65,6 +64,7 @@ async fn tenant(app: &Application) -> laravel::Result<()> {
 
 #[laravel::test(app = create)]
 async fn an_owner_on_another_connection_rotates(app: Application) -> laravel::Result<()> {
+    common::fresh(&app).await;
     tenant(&app).await?;
     db::table("users")
         .connection("tenant")

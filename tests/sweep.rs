@@ -45,10 +45,14 @@ fn the_config_is_the_defaults_outside_an_application() {
     assert_eq!(config.prune_after, 30);
 }
 
-#[laravel::test(app = common::create)]
+fn create_for_ddl() -> Application {
+    common::create_for_ddl(common::provider(), "refresh_tokens_blueprint")
+}
+
+#[laravel::test(app = create_for_ddl)]
 async fn the_blueprint_helpers_reproduce_the_table(app: Application) -> laravel::Result<()> {
     use refresh_tokens_for_rust_laravel::schema;
-    let _ = &app;
+    common::fresh(&app).await;
     laravel::db::transaction(async |tx| {
         tx.schema().create("adopted_tokens", schema::columns).await?;
         tx.schema()
